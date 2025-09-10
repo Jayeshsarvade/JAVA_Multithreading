@@ -1,0 +1,79 @@
+
+1. What is a Thread?
+    A thread is the smallest unit of execution in a program.
+    By default, any Java program has at least one thread: the main thread.
+    A thread has its own path of execution, meaning multiple threads can run simultaneously, performing different tasks.
+    Think of a thread as a worker assigned to do a specific job.
+
+2. What is Multithreading?
+    Multithreading is a technique where multiple threads run concurrently within a program.
+    It allows Java applications to perform multiple tasks at the same time, like:
+    Downloading a file in the background while you scroll a UI.
+    Running multiple requests on a web server simultaneously.
+    Analogy: Imagine a restaurant kitchen with multiple chefs (threads) cooking dishes (tasks) at the same time.
+
+3. Why Use Multithreading?
+    Better performance: Utilizes CPU cores efficiently by running tasks in parallel.
+    Responsiveness: UI or applications won’t freeze while performing long operations.
+    Resource sharing: Threads can share memory and resources (but need synchronization to avoid conflicts).
+    Efficient I/O: Threads can wait for input/output without blocking the whole program.
+
+4. Why Java Uses Multithreading
+    Java was designed for networked, distributed systems.
+    Built-in thread support in java.lang.Thread and java.util.concurrent packages.
+    Java’s JVM handles thread scheduling, making multithreading easier and platform-independent.
+    Used heavily in server-side applications, games, desktop apps, and real-time systems.
+
+The Thread Class
+    Thread is a built-in class in Java to create and manage threads.
+    Two ways to create a thread:
+
+    Extend the Thread class
+    class MyThread extends Thread {
+        public void run() {
+            System.out.println("Thread is running");
+        }
+    }
+
+    public class Test {
+        public static void main(String[] args) {
+            MyThread t = new MyThread();
+            t.start();  // starts a new thread
+        }
+    }
+
+Implement the Runnable interface (preferred)
+    class MyRunnable implements Runnable {
+        public void run() {
+            System.out.println("Thread is running");
+        }
+    }
+
+    public class Test {
+        public static void main(String[] args) {
+            Thread t = new Thread(new MyRunnable());
+            t.start();
+        }
+    }
+
+6. The Runnable Interface
+    Runnable is a functional interface with one method: run().
+    Used to define a thread’s task separately from the thread object.
+    Why it’s better:
+        Avoids Java’s single inheritance limitation (you can’t extend multiple classes).
+        Improves separation of concerns: the task is independent of the thread.
+
+7. Important Thread Methods You Mentioned
+    | Method                                | Purpose                                                          |
+    | ------------------------------------- | ---------------------------------------------------------------- |
+    | `start()`                             | Starts a new thread (calls `run()` internally).                  |
+    | `run()`                               | Defines what the thread will do.                                 |
+    | `sleep(ms)`                           | Pauses thread execution for specified milliseconds.              |
+    | `currentThread()`                     | Returns a reference to the currently executing thread.           |
+    | `setName(String)`                     | Sets a custom name for the thread.                               |
+    | `getName()`                           | Gets the thread’s name.                                          |
+    | `isAlive()`                           | Checks if a thread is still running.                             |
+    | `join()`                              | Makes one thread wait for another to finish.                     |
+    | `yield()`                             | Suggests to the scheduler to give other threads a chance to run. |
+    | `wait()` / `notify()` / `notifyAll()` | Used for inter-thread communication (on shared objects).         |
+

@@ -1,0 +1,45 @@
+
+Code 1: Extending Thread
+    class Task extends Thread {
+        public void run() { /* task */ }
+    }
+    Here, Task is a Thread because it extends the Thread class.
+    You create a Task object and call start() → JVM creates a new thread of execution and calls run() in that thread.
+    If you accidentally call run() directly instead of start(), it will not start a new thread—it just runs run() in the main thread (like a normal method).
+
+Code 2: Implementing Runnable
+    class Task implements Runnable {
+        public void run() { /* task */ }
+    }
+    Here, Task is just a job (task), not a thread.
+    You need to wrap it in a Thread object:
+    Thread t = new Thread(new Task("Thread-a"));
+    t.start();
+    In your example, you directly called taskRunner.run(), so it ran in the main thread again (no multithreading happened).
+
+Key Interview Points:
+    | Feature                           | Extending `Thread`                                                                                           | Implementing `Runnable`                                       |
+    | --------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+    | **Class Relationship**            | Task **is-a Thread**                                                                                         | Task **is-a Runnable (job)**, passed to a Thread              |
+    | **Thread Creation**               | `new Task().start()`                                                                                         | `new Thread(new Task()).start()`                              |
+    | **Inheritance Limitation**        | Java doesn’t support multiple inheritance, so you can’t extend another class if you already extend `Thread`. | You can implement multiple interfaces, so it’s more flexible. |
+    | **Code Reusability**              | Harder to separate job logic from thread logic.                                                              | Cleaner separation of **task** vs **thread**.                 |
+    | **Preferred Approach**            | Rarely used (except for simple, small programs).                                                             | Industry standard for most cases.                             |
+    | **Multiple Threads of Same Task** | Need to create multiple objects manually.                                                                    | Easy: same `Runnable` can be passed to multiple threads.      |
+    | **Design Principle**              | “IS-A” Thread relationship                                                                                   | “HAS-A” Thread relationship (composition).                    |
+
+Why Runnable is Preferred
+    Flexibility: Java allows a class to implement many interfaces but only extend one class.
+    Better Separation of Concerns: Your task (run()) is separate from the Thread object, which is just a worker.
+    Reusability: The same Runnable can be used with different threads or even thread pools.
+
+Common Interview Question Traps:
+    ❌ “If I call run() directly, will it create a new thread?” → No, it just runs like a normal method in the current thread.
+    ✅ Always use start() to create a new thread.
+    ❌ “Extending Thread is wrong.” → Not wrong, but less flexible.
+    ✅ Industry prefers Runnable, especially for thread pools and Executors (ExecutorService).
+
+Quick Summary Answer for Interview:
+    In Java, you can create a thread by extending Thread or implementing Runnable. Extending Thread makes your class a thread, but limits you because Java doesn’t support multiple inheritance.
+    Implementing Runnable separates the task from the thread object, allowing more flexibility and code reuse. Also, Runnable is the preferred approach,
+    especially when using thread pools or Executors in enterprise applications. Calling start() always creates a new thread; calling run() directly does not.

@@ -1,0 +1,132 @@
+
+Ways to Create Threads in Java
+    There are 3 main ways to create threads in Java:
+
+1. Extending the Thread class
+    You extend the Thread class and override its run() method.
+    Example:
+    class MyThread extends Thread {
+        public void run() {
+            System.out.println("Running thread: " + Thread.currentThread().getName());
+        }
+    }
+
+    public class Test {
+        public static void main(String[] args) {
+            MyThread t1 = new MyThread();
+            t1.start();
+        }
+    }
+Here, MyThread is-a Thread.
+
+2. Implementing the Runnable interface
+    You implement the Runnable interface and pass it to a Thread object.
+    Example:
+    class MyRunnable implements Runnable {
+        public void run() {
+            System.out.println("Running thread: " + Thread.currentThread().getName());
+        }
+    }
+
+    public class Test {
+        public static void main(String[] args) {
+            Thread t1 = new Thread(new MyRunnable());
+            t1.start();
+        }
+    }
+    Here, MyRunnable is just a job (task).
+    Thread object controls execution; Runnable defines what to execute.
+
+3. Using an Anonymous Class (Example)
+    created a thread or runnable implementation on the fly without naming a class.
+    Example (code simplified):
+    public class Application {
+        public static void main(String[] args) {
+            System.out.println("Starting thread 1...");
+            Thread t1 = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    for (int i = 0; i <= 5; i++) {
+                        System.out.println("Thread 1 - " + i);
+                        try { Thread.sleep(500); } catch (InterruptedException e) {}
+                    }
+                }
+            });
+            t1.start();
+
+            System.out.println("Starting thread 2...");
+            Thread t2 = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    for (int i = 0; i <= 5; i++) {
+                        System.out.println("Thread 2 - " + i);
+                        try { Thread.sleep(500); } catch (InterruptedException e) {}
+                    }
+                }
+            });
+            t2.start();
+        }
+    }
+    Here, we don’t create a separate named class for Runnable.
+    We define it inline using an anonymous inner class.
+
+What is an Anonymous Class?
+    An anonymous class is a class without a name, created for a single-use case.
+    It’s often used to:
+        Implement interfaces (like Runnable) quickly.
+        Avoid boilerplate code for one-off tasks.
+    Syntax:
+    Interface obj = new Interface() {
+        @Override
+        public void method() {
+            // logic
+        }
+    };
+
+In my code:
+    new Runnable() {
+        @Override
+        public void run() {
+            // thread logic
+        }
+    }
+
+This creates a new class that implements Runnable behind the scenes, then immediately passes it to the Thread constructor.
+
+Multithreading with Anonymous Class (Example)
+    example runs two threads concurrently:
+        t1 prints numbers 0–10 with a delay of 1 second.
+        t2 does the same at the same time.
+    Because you used start(), both threads run in parallel.
+    If you used run() instead of start(), they would run sequentially on the main thread.
+
+Key Points for Interview:
+    Anonymous classes are great for quick multithreading tasks.
+    You don’t need separate .java files for each thread.
+    Clean for short-lived tasks, but if logic is complex, better to create a named class.
+
+Quick Comparison Table:
+    | Method               | Code Size       | Reusability      | When to Use                                    |
+    | -------------------- | --------------- | ---------------- | ---------------------------------------------- |
+    | Extend `Thread`      | Longer          | Low              | When you want to directly control a thread.    |
+    | Implement `Runnable` | Clean, Flexible | High             | Industry standard; separates task from thread. |
+    | Anonymous Class      | Very Short      | Low (single-use) | Quick, one-time tasks in main code.            |
+
+Modern Shortcut (Lambda Expression)
+    Since Runnable is a functional interface, you can make it even shorter:
+    Thread t1 = new Thread(() -> {
+        for (int i = 0; i <= 5; i++) {
+            System.out.println("Thread 1 - " + i);
+            try { Thread.sleep(500); } catch (InterruptedException e) {}
+        }
+    });
+    t1.start();
+This is preferred in Java 8+ for brevity.
+
+Interview-Ready Answer (Concise)
+    There are three main ways to create a thread:
+        Extending the Thread class and overriding run().
+        Implementing the Runnable interface and passing it to a Thread object.
+        Using an anonymous inner class or lambda for quick one-time thread creation.`
+    Anonymous classes are useful for short-lived multithreading tasks, avoiding extra boilerplate.
+    In your example, you created two concurrent threads inline using new Runnable() {} and start(). This makes code compact and readable when tasks are simple.

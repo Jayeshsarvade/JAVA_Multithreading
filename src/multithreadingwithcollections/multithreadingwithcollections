@@ -1,0 +1,72 @@
+
+Understanding the Code
+we have three main pieces here:
+    1. Product class – Just a simple POJO with id and name.
+    2. InventoryManager – Manages two product lists:
+        soldProductList: CopyOnWriteArrayList<Product>
+        purchasedProductList: ArrayList<Product>
+    3. ApplicationMain – Creates two threads:
+        t1: Populates soldProductList.
+        t2: Displays products from soldProductList.
+
+Key Concept: CopyOnWriteArrayList
+    CopyOnWriteArrayList is a thread-safe variant of ArrayList.
+    Every write operation (add, set, remove) creates a new copy of the array internally.
+    Iterators are safe: If another thread modifies the list while one thread is iterating, the iterator won’t throw ConcurrentModificationException.
+    Best suited for:
+        Scenarios with more reads than writes (because write is expensive: it copies the whole array each time).
+        Concurrent iteration where we want safety without explicit synchronization.
+
+Why it’s Safe in Your Code:
+    Thread 1 is adding products while Thread 2 is iterating at the same time.
+    With a normal ArrayList, this would throw ConcurrentModificationException.
+    CopyOnWriteArrayList allows safe iteration even during modification.
+
+Thread.sleep in ApplicationMain
+    t1.start();
+    Thread.sleep(2000);
+    t2.start();
+
+Here’s why:
+    You want Thread 1 to start adding products first before Thread 2 starts printing.
+    Thread.sleep(2000) gives Thread 1 a 2-second head start.
+    So, when t2 starts, some products are already in the list, and it can print them.
+If you remove Thread.sleep(2000), both threads (t1 and t2) will start almost at the same time:
+    t2 may start iterating the list before any products are added.
+    Output might show fewer products initially, or even no products, depending on timing.
+Sleep here is a timing control hack to ensure better demo output. In real-world apps, you’d use proper thread coordination
+(e.g., join(), CountDownLatch, or other concurrency utilities) instead of hardcoded sleep.
+
+Step-by-Step What Happens with Thread.sleep(2000)
+    t1.start() → Thread 1 starts running populateSoldProduct().
+    Thread.sleep(2000) in main thread:
+        The main thread pauses for 2 seconds.
+        Thread 1 continues to add products (roughly 20 products, since each add takes 100 ms).
+    t2.start() → Thread 2 starts displaySoldProducts() and starts printing.
+    So by the time t2 starts, the list already has items, and printing shows meaningful results.
+
+If You Remove Sleep
+    If you remove Thread.sleep(2000), here’s what happens:
+    Both threads start almost simultaneously.
+    t2 may find the list empty or partially filled when it begins iterating, so it may print fewer or no products initially.
+    But thanks to CopyOnWriteArrayList, no errors occur; iteration just happens on whatever snapshot is available at that moment.
+
+Key Interview Talking Points
+    | Concept                          | Explanation                                                                                                                                   |
+    | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+    | **Thread Safety in Collections** | Normal collections like `ArrayList` aren’t thread-safe. Concurrent modifications lead to `ConcurrentModificationException`.                   |
+    | **CopyOnWriteArrayList**         | Thread-safe list that creates a new copy of the list on each write, making it safe to iterate while modifying. Best for read-heavy scenarios. |
+    | **Performance Trade-off**        | Reads are **fast** (no locking), writes are **slow** (copy entire array).                                                                     |
+    | **Thread.sleep in Main**         | Used here to **delay starting Thread 2** so Thread 1 has time to populate data. Not a synchronization mechanism, just a timing trick.         |
+    | **Without Sleep**                | Threads may start at the same time, leading to less predictable output order. No errors due to `CopyOnWriteArrayList`.                        |
+    | **Better Alternatives**          | Use `join()`, `CountDownLatch`, `CyclicBarrier`, or ExecutorService for controlled thread coordination.                                       |
+
+
+Interview-Ready Answer
+    In this example, we’re using CopyOnWriteArrayList to allow safe concurrent access to a collection without explicit synchronization.
+    When one thread adds products to the list while another iterates, the iterator works on a snapshot of the list, so it won’t throw ConcurrentModificationException.
+    This makes CopyOnWriteArrayList ideal for read-heavy concurrent applications, although write operations are more expensive because they copy the array each time.
+
+    In ApplicationMain, Thread.sleep(2000) is used in the main thread to give Thread 1 time to add some products before Thread 2 starts iterating,
+    ensuring meaningful output. Without it, both threads may start almost simultaneously, and Thread 2 might find fewer or no products at first. In production code,
+    we’d use proper thread coordination like join() or CountDownLatch instead of hardcoded sleeps.

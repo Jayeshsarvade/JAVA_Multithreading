@@ -1,0 +1,97 @@
+
+What is Synchronization in Java?
+Definition:
+    Synchronization in Java is the mechanism to control access to shared resources by multiple threads.
+    It ensures that only one thread can execute a synchronized block/method at a time on the same object.
+
+Why?
+    Without synchronization, if multiple threads modify the same resource (variable, file, object), it can lead to race conditions (inconsistent or unexpected results).
+
+Problem Without Synchronization
+    Imagine your Sequence class without synchronized:
+    public int getNext() {
+        value++;
+        return value;
+    }
+
+If worker1 and worker2 call getNext() at the same time:
+    Both threads could read the same value before incrementing.
+    Both increment and return the same value → duplicate sequence numbers.
+This is a race condition.
+
+Solution: Synchronization
+    Sequence class:
+    public synchronized int getNext() {
+        value++;
+        return value;
+    }
+    synchronized keyword ensures mutual exclusion:
+    Only one thread at a time can execute this method on the same object.
+    When one thread enters getNext(), other threads calling getNext() on the same Sequence instance are blocked until the first thread finishes.
+    This guarantees thread safety for value.
+
+Code Walkthrough (Your Example)
+1. Sequence class:
+    private int value = 0;
+    public synchronized int getNext() {
+        value++;
+        return value;
+    }
+
+    Holds a value counter.
+    getNext() increments and returns it safely with synchronization.
+
+2. Worker threads:'
+    class Worker extends Thread {
+        Sequence sequence;
+
+        public Worker(Sequence sequence) {
+            this.sequence = sequence;
+        }
+
+        public void run() {
+            for (int i = 0; i < 100; i++) {
+                System.out.println(Thread.currentThread().getName() +
+                                " Got value " + sequence.getNext());
+                Thread.sleep(1000);
+            }
+        }
+    }
+    Each worker calls getNext() 100 times.
+    Because they share the same Sequence instance, both threads increment the same counter safely.
+
+3. Main method:
+    Sequence sequence = new Sequence();
+    Worker worker1 = new Worker(sequence);
+    Worker worker2 = new Worker(sequence);
+    worker1.start();
+    worker2.start();
+
+    Two threads (worker1 and worker2) start simultaneously.
+    Both share the same Sequence object.
+    Thanks to synchronized, value increments sequentially:
+
+    Thread-0 Got value 1
+    Thread-1 Got value 2
+    Thread-0 Got value 3
+    Thread-1 Got value 4
+    ...
+
+Key Interview Concepts from This Example:
+    | Concept                             | Explanation                                                                                                                                   |
+    | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+    | **Race Condition**                  | A situation where multiple threads read/write shared data at the same time, causing inconsistent results.                                     |
+    | **Thread Safety**                   | Synchronization ensures that shared data is accessed safely by multiple threads.                                                              |
+    | **Synchronized Method**             | Declared with `synchronized`, allowing only one thread at a time to execute it **per object**.                                                |
+    | **Lock/Monitor**                    | Each object has a **monitor lock**. When a thread enters a synchronized method, it acquires the lock and releases it when done.               |
+    | **Object-Level Lock**               | In your code, synchronization is **object-level**; if multiple threads share the same object, they take turns.                                |
+    | **Sleep**                           | Pauses thread execution but does **not release the lock**.                                                                                    |
+    | **Same Object vs Different Object** | Synchronization works only if threads share the same object. If each worker had its own `Sequence` instance, synchronization wouldn’t matter. |
+
+
+Interview-Ready Explanation
+    In this example, two worker threads share a single Sequence object. Both threads repeatedly call getNext(), which increments a shared counter.
+    Without synchronization, a race condition could occur: both threads could read the same value simultaneously, leading to duplicate or skipped numbers.
+    The synchronized keyword on getNext() ensures that only one thread can execute this method at a time on the same Sequence instance. Behind the scenes,
+    Java uses an object-level lock (monitor lock)—when one thread enters the synchronized method, other threads calling it are blocked until the lock is released.
+    This ensures thread safety and avoids inconsistent results. This is a simple demonstration of synchronization in Java, commonly used when multiple threads access and modify shared data.

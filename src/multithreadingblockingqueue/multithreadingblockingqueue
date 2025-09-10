@@ -1,0 +1,90 @@
+
+What is the Producer-Consumer Problem?
+Definition:
+    A producer-consumer system consists of:
+        Producers that generate data/items and put them in a shared buffer (queue).
+        Consumers that take data/items from the shared buffer and process them.
+    The main challenge:
+        Multiple producers and consumers run in parallel.
+        The buffer has limited capacity.
+        We need to ensure thread-safe communication (no race conditions, no data loss).
+
+Code Overview
+You’ve implemented this using:
+1. BlockingQueue<Integer>:
+    A thread-safe queue implementation from java.util.concurrent.
+    Capacity: new ArrayBlockingQueue<>(5) (max size = 5).
+    Provides blocking methods:
+        put() → Adds an element, blocks if the queue is full.
+        take() → Removes an element, blocks if the queue is empty.
+2. Producer thread:
+    Continuously generates integers (questionNo) and adds them to the queue.
+    Uses questionQueue.put(nextQuestion):
+        If the queue is full, it waits automatically (no manual synchronization needed).
+3. Consumer thread:
+    Continuously takes integers from the queue and processes them.
+    Uses questionQueue.take():
+        If the queue is empty, it waits automatically until a producer puts something in.
+4. Main class:
+    Creates a shared BlockingQueue.
+    Starts one Producer and one Consumer thread.
+
+Why BlockingQueue?
+    Without BlockingQueue, we’d need:
+        Manual synchronization using synchronized, wait(), and notify().
+        Extra complexity to handle full or empty buffer scenarios.
+    With BlockingQueue:
+        All synchronization is handled internally.
+        put() and take() automatically block, simplifying code.
+        Thread-safe out of the box → no race conditions.
+
+How It Works (Step-by-Step)
+1. Producer thread runs:
+    Creates nextQuestion.
+    Calls put().
+        If queue size < 5, item is added immediately.
+        If queue size = 5 (full), producer waits until a consumer takes an item.
+2. Consumer thread runs:
+    Calls take().
+        If queue has elements, removes one and prints.
+        If queue is empty, consumer waits until producer adds an item.
+3. The two threads run concurrently, automatically coordinating without explicit locks.
+
+Example Flow (Output):
+    Got new Question: 0
+    Got new Question: 1
+    Got new Question: 2
+    Answered Question: 0
+    Got new Question: 3
+    Answered Question: 1
+    Got new Question: 4
+    Answered Question: 2
+    ...
+Producer keeps filling the queue.
+Consumer keeps taking and processing.
+
+Interview-Ready Talking Points:
+    | Concept                         | Explanation                                                                                                                                               |
+    | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | **Producer-Consumer Pattern**   | A concurrency design pattern where producers generate data and consumers process it, using a shared buffer.                                               |
+    | **Why Use It?**                 | Decouples data production and consumption, allowing asynchronous and scalable systems.                                                                    |
+    | **BlockingQueue**               | A thread-safe collection in `java.util.concurrent`. It handles synchronization internally and provides `put()`/`take()` methods that block automatically. |
+    | **ArrayBlockingQueue**          | A fixed-capacity, bounded blocking queue backed by an array. Useful when memory limits are known.                                                         |
+    | **Advantages of BlockingQueue** | No need for manual `wait()`/`notify()`. Less error-prone, built-in concurrency control.                                                                   |
+    | **Synchronization**             | Achieved internally by `BlockingQueue` → simpler, cleaner code.                                                                                           |
+    | **Real-World Usage**            | Messaging systems, task queues, logging systems, producer-consumer workloads (e.g., web crawlers, order processing).                                      |
+
+Interview-Ready Answer (Concise)
+    The Producer-Consumer problem is a classic concurrency scenario where one or more threads (producers) create data and place it in a buffer, while other threads (consumers) process that data.
+    In Java, BlockingQueue makes this easy because it provides built-in thread-safe methods:
+        put() blocks the producer if the queue is full.
+        take() blocks the consumer if the queue is empty.
+    This eliminates the need for manual synchronization (wait/notify) and reduces complexity. In this example, we used an ArrayBlockingQueue of size 5, so if the queue fills up,
+    the producer thread waits; if it empties, the consumer waits. This approach is widely used in scalable systems like messaging queues, thread pools, and streaming pipelines.
+
+Bonus Tip for Interview
+    You can easily scale this:
+        Multiple producers → all adding to the same queue.
+        Multiple consumers → all taking from the same queue.
+    Swap ArrayBlockingQueue with LinkedBlockingQueue for unbounded capacity.
+    BlockingQueue is also heavily used internally by ExecutorService and ThreadPools.
